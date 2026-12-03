@@ -1,0 +1,30 @@
+body {
+  min-height: 100vh;
+  background: #f2f5f9;
+  color: #182230;
+}
+
+.marca {
+  color: #175cd3;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+}
+
+[hidden] { display: none !important; }
+
+.mensagem:empty { display: none; }
+.conta-identificador, .conta-saldo { white-space: nowrap; }
+.conta-acoes { min-width: 11rem; }
+
+dialog {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  color: inherit;
+  box-shadow: 0 .75rem 2rem rgb(24 34 48 / .16);
+}
+
+dialog::backdrop { background: rgb(24 34 48 / .55); }

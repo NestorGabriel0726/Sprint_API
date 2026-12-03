@@ -1,0 +1,59 @@
+name: Build, test and MySQL integration
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        schema: [ef, sql-original]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      ConnectionStrings__Banco: Server=127.0.0.1;Port=3306;Database=sistema_bancario;User ID=root;Password=root;
+      SCT_TEST_DB: Server=127.0.0.1;Port=3306;Database=sistema_bancario;User ID=root;Password=root;
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore and build
+        run: |
+          dotnet restore SistemaBancario.slnx
+          dotnet build SistemaBancario.slnx --configuration Release --no-restore
+      - name: Apply EF Core migrations
+        if: matrix.schema == 'ef'
+        run: |
+          dotnet tool restore
+          dotnet ef database update --project SistemaBancario.Api --configuration Release --no-build
+          dotnet ef migrations has-pending-model-changes --project SistemaBancario.Api --configuration Release --no-build
+      - name: Load the original Sprint SQL and its incremental migration
+        if: matrix.schema == 'sql-original'
+        env:
+          MYSQL_PWD: root
+        run: |
+          set -euo pipefail
+          mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot < "Database/Sprint_SQL_Nestor_Gabriel_Oliveira_Ramos.sql" >/dev/null
+          mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot < "Database/Sprint_SQL_API_Migration.sql"
+          mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot < "Database/Sprint_SQL_API_Tipo_Conta.sql"
+      - name: Unit and HTTP integration tests
+        run: |
+          export Jwt__Secret="$(openssl rand -hex 32)"
+          dotnet test SistemaBancario.slnx --configuration Release --no-build --verbosity normal
