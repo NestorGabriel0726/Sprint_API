@@ -1,0 +1,8 @@
+[
+  {
+    "Name": "Sprint API (demonstração)",
+    "Projects": [
+      { "Path": "SistemaBancario.Api\\SistemaBancario.Api.csproj", "Action": "Start" }
+    ]
+  }
+]

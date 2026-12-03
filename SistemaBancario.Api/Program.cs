@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -7,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using SistemaBancario.Api.Controllers;
 using SistemaBancario.Api.Data;
+using SistemaBancario.Api.Development;
 using SistemaBancario.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -82,6 +84,7 @@ builder.Services.AddAuthorizationBuilder().AddPolicy("ClienteAutenticado", polic
     policy.RequireAuthenticatedUser().RequireClaim(ClaimTypes.NameIdentifier));
 
 var app = builder.Build();
+await using var demo = await DemoDatabase.Start(app);
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -95,6 +98,23 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.Run();
+if (demo is not null)
+{
+    const string demoUrl = "http://127.0.0.1:5080";
+    if (OperatingSystem.IsWindows() && app.Configuration.GetValue<bool>("SprintDemo:OpenBrowser"))
+    {
+        app.Lifetime.ApplicationStarted.Register(() =>
+        {
+            try { Process.Start(new ProcessStartInfo(demoUrl) { UseShellExecute = true }); }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                app.Logger.LogInformation("Abra {Endereco} no navegador.", demoUrl);
+            }
+        });
+    }
+    await app.RunAsync(demoUrl);
+}
+else
+    await app.RunAsync();
 
 public partial class Program { }

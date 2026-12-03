@@ -1,7 +1,7 @@
 name: Build, test and MySQL integration
 on:
   push:
-    branches: [main]
+    branches: [main, validar-inicializacao]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -57,3 +57,19 @@ jobs:
         run: |
           export Jwt__Secret="$(openssl rand -hex 32)"
           dotnet test SistemaBancario.slnx --configuration Release --no-build --verbosity normal
+
+
+  inicializacao-windows:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar SDK .NET 10 x64
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compilar a API
+        run: dotnet build SistemaBancario.Api --configuration Release
+      - name: Iniciar a API sem MySQL ou JWT configurados
+        shell: pwsh
+        run: ./scripts/Verificar-Inicializacao.ps1
