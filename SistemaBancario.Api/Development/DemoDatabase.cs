@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Win32.SafeHandles;
 using MySqlConnector;
 using SistemaBancario.Api.Data;
 
@@ -13,7 +14,8 @@ internal sealed class DemoDatabase : IAsyncDisposable
     private const string Database = "sprint_api";
     private readonly FileStream _runLock;
     private Process? _server;
-    private string? _rootConnection;
+    private SafeFileHandle? _windowsJob;
+    private string? _shutdownConnection;
 
     private DemoDatabase(FileStream runLock) => _runLock = runLock;
 
@@ -69,6 +71,7 @@ internal sealed class DemoDatabase : IAsyncDisposable
 
             var password = RandomHex();
             var rootPassword = RandomHex();
+            var stopPassword = RandomHex();
             var initFile = Path.Combine(folder, "preparar-" + Guid.NewGuid().ToString("N") + ".sql");
             var sql = string.Join('\n',
                 $"ALTER USER 'root'@'localhost' IDENTIFIED BY '{rootPassword}';",
@@ -76,6 +79,9 @@ internal sealed class DemoDatabase : IAsyncDisposable
                 $"CREATE USER IF NOT EXISTS 'sprint_api'@'127.0.0.1' IDENTIFIED BY '{password}';",
                 $"ALTER USER 'sprint_api'@'127.0.0.1' IDENTIFIED BY '{password}';",
                 $"GRANT ALL PRIVILEGES ON `{Database}`.* TO 'sprint_api'@'127.0.0.1';",
+                $"CREATE USER IF NOT EXISTS 'sprint_stop'@'127.0.0.1' IDENTIFIED BY '{stopPassword}';",
+                $"ALTER USER 'sprint_stop'@'127.0.0.1' IDENTIFIED BY '{stopPassword}';",
+                "GRANT SHUTDOWN ON *.* TO 'sprint_stop'@'127.0.0.1';",
                 "");
             try
             {
@@ -87,11 +93,12 @@ internal sealed class DemoDatabase : IAsyncDisposable
                     "--log-error=" + log, "--pid-file=" + Path.Combine(folder, "mysql.pid"),
                     "--init-file=" + initFile, "--bind-address=127.0.0.1", "--port=" + port,
                     "--skip-name-resolve", "--mysqlx=OFF", "--secure-file-priv=NULL",
-                    "--persisted-globals-load=OFF", "--innodb-buffer-pool-size=64M", "--max-connections=24"
+                    "--persisted-globals-load=OFF", "--skip-log-bin", "--innodb-buffer-pool-size=64M", "--max-connections=24"
                 };
                 if (!OperatingSystem.IsWindows()) args.Add("--socket=");
                 demo._server = Launch(executable, home, [.. args]);
-                demo._rootConnection = BuildConnection(port, "root", rootPassword, false);
+                demo._windowsJob = WindowsProcessScope.Track(demo._server);
+                demo._shutdownConnection = BuildConnection(port, "sprint_stop", stopPassword, false);
                 var connection = BuildConnection(port, "sprint_api", password, true);
 
                 using var readiness = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -179,12 +186,12 @@ internal sealed class DemoDatabase : IAsyncDisposable
         {
             if (_server is { } server)
             {
-                if (!server.HasExited && _rootConnection is not null)
+                if (!server.HasExited && _shutdownConnection is not null)
                 {
                     using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(6));
                     try
                     {
-                        await using var connection = new MySqlConnection(_rootConnection);
+                        await using var connection = new MySqlConnection(_shutdownConnection);
                         await connection.OpenAsync(timeout.Token);
                         await using var stop = new MySqlCommand("SHUTDOWN", connection);
                         await stop.ExecuteNonQueryAsync(timeout.Token);
@@ -198,6 +205,6 @@ internal sealed class DemoDatabase : IAsyncDisposable
                 server.Dispose();
             }
         }
-        finally { _runLock.Dispose(); }
+        finally { _windowsJob?.Dispose(); _runLock.Dispose(); }
     }
 }
