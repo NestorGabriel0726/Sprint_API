@@ -19,13 +19,19 @@ try {
     if (-not $pronto) { throw 'A API nao ficou pronta no tempo previsto.' }
 
     $ui = Invoke-WebRequest "$baseUrl/"
-    if ($ui.Content -notmatch 'FORD ENTER') { throw 'O frontend nao foi servido.' }
-    $semToken = Invoke-WebRequest "$baseUrl/api/contas" -SkipHttpErrorCheck
+    if ($ui.Content -notmatch 'data-app="sistema-bancario"') { throw 'O frontend nao foi servido.' }
+    $swagger = Invoke-WebRequest "$baseUrl/swagger/index.html"
+    if ($swagger.Content -notmatch 'swagger-assets/console.js') { throw 'O painel de autorizacao nao foi carregado.' }
+    $spec = Invoke-RestMethod "$baseUrl/swagger/v1/swagger.json"
+    if ($spec.components.securitySchemes.Bearer.scheme -ne 'bearer') { throw 'O Swagger nao declarou o JWT.' }
+    $semToken = Invoke-WebRequest "$baseUrl/api/contas" -Method POST -ContentType 'application/json' -Body '{"tipo":"CORRENTE"}' -SkipHttpErrorCheck
     if ($semToken.StatusCode -ne 401) { throw 'Endpoint de contas respondeu sem token.' }
 
     $reg = Invoke-RestMethod "$baseUrl/api/auth/registrar" -Method POST -ContentType 'application/json' -Body '{"nome":"Cliente teste Windows","cpf":"00000000001","senha":"TesteFicticio12"}'
     if (-not $reg.token) { throw 'O JWT automatico nao foi emitido.' }
-    $auth = @{ Authorization = "Bearer $($reg.token)" }
+    $login = Invoke-RestMethod "$baseUrl/api/auth/login" -Method POST -ContentType 'application/json' -Body '{"cpf":"00000000001","senha":"TesteFicticio12"}'
+    if (-not $login.token) { throw 'O login para o Swagger nao retornou o JWT.' }
+    $auth = @{ Authorization = "Bearer $($login.token)" }
     $conta = Invoke-RestMethod "$baseUrl/api/contas" -Method POST -Headers $auth -ContentType 'application/json' -Body '{"tipo":"CORRENTE"}'
     $rota = "$baseUrl/api/contas/$($conta.numeroConta)"
     Invoke-RestMethod "$rota/depositos" -Method POST -Headers $auth -ContentType 'application/json' -Body '{"valor":100}' | Out-Null

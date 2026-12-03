@@ -1,4 +1,4 @@
-# Sprint 3 | Sistema bancário
+# Sistema Bancário
 
 API REST em ASP.NET Core (.NET 10) com MySQL 8.4, autenticação JWT e interface responsiva em Bootstrap. O projeto de console original continua na solução.
 
@@ -53,6 +53,16 @@ Não versionamos a senha do MySQL nem a chave JWT. Para repetir o teste em um no
 5. Sem um token, o endpoint de contas retorna 401. A API filtra as operações pelo titular autenticado.
 
 A interface utiliza `fetch` e os quatro verbos do desafio: GET, POST, PUT e DELETE. Os controllers recebem e validam DTOs, os serviços coordenam as operações, os modelos preservam as regras de cada tipo de conta e o repositório persiste dados com EF Core via Pomelo. A atualização do saldo e o registro da transação ocorrem juntos, sob bloqueio da conta.
+
+## Testar a autenticação no Swagger
+
+1. Cadastre um perfil fictício pela [interface](http://127.0.0.1:5080/). O cadastro inicial é público; ele cria o próprio perfil, não uma conta bancária.
+2. Abra o [Swagger](http://127.0.0.1:5080/swagger). Antes de autorizar, execute `POST /api/contas` com `{"tipo":"CORRENTE"}`: a API responde **401** e não cria a conta.
+3. No painel **Autenticação da API**, informe o CPF e a senha cadastrados e clique em **Autorizar**. O servidor valida o login, gera o JWT e o Swagger o usa nas operações protegidas, sem copiar e colar.
+4. Repita `POST /api/contas`: a API responde **201** com o número da conta. Use-o para testar um depósito ou, numa conta sem movimentações, edição e exclusão.
+5. No botão nativo **Authorize**, clique em **Logout** para retirar o JWT do Swagger e confirmar que a mesma operação volta a retornar **401**.
+
+Para ver o JWT manualmente, execute `POST /api/auth/login`, copie apenas o valor de `token` e cole-o em **Authorize**, sem o prefixo `Bearer`. Tokens ausentes, inválidos ou vencidos são recusados. O token do Swagger não persiste ao recarregar a página.
 
 ## Testes
 

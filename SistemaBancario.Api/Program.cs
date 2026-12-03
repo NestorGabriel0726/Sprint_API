@@ -45,13 +45,18 @@ builder.Services.AddSingleton<TokenService>();
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "Sistema Bancário", Version = "v1" });
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Sistema Bancário | API",
+        Version = "v1",
+        Description = "Consulte contas e registre movimentações do titular autenticado."
+    });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http,
         Scheme = "bearer",
         BearerFormat = "JWT",
-        Description = "Cole o token obtido em /api/auth/login ou /api/auth/registrar."
+        Description = "Cole apenas o JWT retornado em /api/auth/login (sem escrever Bearer)."
     });
     options.DocumentFilter<SwaggerBearerFilter>();
 });
@@ -89,7 +94,12 @@ await using var demo = await DemoDatabase.Start(app);
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSwagger();
-app.UseSwaggerUI();
+app.UseSwaggerUI(options =>
+{
+    options.DocumentTitle = "Sistema Bancário | Documentação da API";
+    options.InjectStylesheet("../swagger-assets/console.css");
+    options.InjectJavascript("../swagger-assets/console.js");
+});
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 app.UseDefaultFiles();

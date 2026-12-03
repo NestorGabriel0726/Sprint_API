@@ -1,16 +1,22 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 using Xunit;
 
 namespace SistemaBancario.Api.Tests;
 
 public sealed class BancoApiFactory : WebApplicationFactory<Program>
 {
+    internal const string ChaveJwt = "chave-exclusiva-de-integracao-com-mais-de-32-bytes";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         var connectionString = Environment.GetEnvironmentVariable("SCT_TEST_DB");
@@ -22,7 +28,7 @@ public sealed class BancoApiFactory : WebApplicationFactory<Program>
         {
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Jwt:Secret"] = "chave-exclusiva-de-integracao-com-mais-de-32-bytes",
+                ["Jwt:Secret"] = ChaveJwt,
                 ["Jwt:Issuer"] = "SistemaBancario.Api",
                 ["Jwt:Audience"] = "SistemaBancario.Frontend",
                 ["Jwt:ExpirationHours"] = "2",
@@ -181,6 +187,75 @@ public sealed class ApiIntegrationTests(BancoApiFactory factory) : IClassFixture
 
         var historicoContaInexistente = await _client.GetAsync("/api/contas/conta-inexistente/transacoes");
         Assert.Equal(HttpStatusCode.NotFound, historicoContaInexistente.StatusCode);
+    }
+
+    [Fact]
+    public async Task Swagger_DeclaraBearerSomenteNasOperacoesProtegidas()
+    {
+        using var resposta = await _client.GetAsync("/swagger/v1/swagger.json");
+        resposta.EnsureSuccessStatusCode();
+        using var documento = JsonDocument.Parse(await resposta.Content.ReadAsStringAsync());
+        var raiz = documento.RootElement;
+        var bearer = raiz.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer");
+        Assert.Equal("http", bearer.GetProperty("type").GetString());
+        Assert.Equal("bearer", bearer.GetProperty("scheme").GetString());
+
+        var rotas = raiz.GetProperty("paths");
+        foreach (var rota in rotas.EnumerateObject().Where(r => r.Name.StartsWith("/api/contas")))
+        {
+            foreach (var operacao in rota.Value.EnumerateObject())
+            {
+                var seguranca = operacao.Value.GetProperty("security");
+                Assert.Contains(seguranca.EnumerateArray(), requisito => requisito.TryGetProperty("Bearer", out _));
+            }
+        }
+        Assert.False(rotas.GetProperty("/api/auth/login").GetProperty("post").TryGetProperty("security", out _));
+        var pagina = await _client.GetStringAsync("/swagger/index.html");
+        Assert.Contains("../swagger-assets/console.js", pagina);
+        Assert.Contains("../swagger-assets/console.css", pagina);
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync("/swagger-assets/console.js")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("POST", "/api/contas")]
+    [InlineData("PUT", "/api/contas/123")]
+    [InlineData("DELETE", "/api/contas/123")]
+    [InlineData("POST", "/api/contas/123/depositos")]
+    [InlineData("POST", "/api/contas/123/saques")]
+    [InlineData("POST", "/api/contas/123/rendimento")]
+    [InlineData("POST", "/api/contas/123/emprestimos")]
+    public async Task AlteracoesBancarias_RecusamTokenAusenteOuInvalido(string verbo, string caminho)
+    {
+        foreach (var token in new string?[] { null, "token-invalido" })
+        {
+            using var requisicao = new HttpRequestMessage(new HttpMethod(verbo), caminho);
+            if (token is not null)
+                requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            if (verbo != "DELETE")
+                requisicao.Content = JsonContent.Create(new { tipo = "CORRENTE", valor = 100m });
+
+            using var resposta = await _client.SendAsync(requisicao);
+            Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task CriarConta_RecusaTokenVencidoMesmoComAssinaturaCorreta()
+    {
+        var chave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(BancoApiFactory.ChaveJwt));
+        var vencido = new JwtSecurityToken(
+            issuer: "SistemaBancario.Api",
+            audience: "SistemaBancario.Frontend",
+            claims: [new Claim(ClaimTypes.NameIdentifier, "cliente-de-teste")],
+            notBefore: DateTime.UtcNow.AddHours(-2),
+            expires: DateTime.UtcNow.AddHours(-1),
+            signingCredentials: new SigningCredentials(chave, SecurityAlgorithms.HmacSha256));
+
+        using var requisicao = new HttpRequestMessage(HttpMethod.Post, "/api/contas");
+        requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", new JwtSecurityTokenHandler().WriteToken(vencido));
+        requisicao.Content = JsonContent.Create(new { tipo = "CORRENTE" });
+        using var resposta = await _client.SendAsync(requisicao);
+        Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
     }
 
     private async Task<HttpResponseMessage> CriarConta(string tipo) =>

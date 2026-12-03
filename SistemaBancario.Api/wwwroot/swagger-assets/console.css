@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light;
+  --api-bg: #f1f4f6;
+  --api-surface: #fff;
+  --api-ink: #172b36;
+  --api-muted: #516472;
+  --api-line: #d3dce2;
+  --api-accent: #006b54;
+  --api-accent-hover: #004d3c;
+  --api-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body { margin: 0; background: var(--api-bg); }
+.api-console { font-family: var(--api-font); color: var(--api-ink); }
+.api-console * { box-sizing: border-box; }
+.api-nav {
+  min-height: 72px; padding: 12px max(20px, calc((100% - 1420px) / 2));
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  background: var(--api-surface); border-bottom: 1px solid var(--api-line);
+}
+.api-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; text-decoration: none; color: var(--api-ink); }
+.api-brand small { display: block; color: var(--api-muted); font-weight: 500; }
+.api-brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--api-accent); color: white; }
+.api-back { color: var(--api-accent); font-weight: 650; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; text-underline-offset: 4px; }
+.api-auth {
+  margin: 28px auto 0;
+  width: min(1420px, calc(100% - 40px));
+  padding: clamp(20px, 3vw, 36px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px 40px;
+  border: 1px solid var(--api-line); border-radius: 20px; background: var(--api-surface);
+}
+.api-auth h1 { margin: 5px 0 10px; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.14; letter-spacing: -.035em; }
+.api-auth p { margin: 0; color: var(--api-muted); line-height: 1.5; }
+.api-auth .api-kicker { font-size: .77rem; font-weight: 750; text-transform: uppercase; letter-spacing: .1em; color: var(--api-accent); }
+#api-login { display: grid; align-content: center; grid-template-columns: 1fr 1fr auto; gap: 8px 12px; min-width: 0; }
+#api-login label { display: grid; gap: 6px; font-size: .875rem; font-weight: 650; min-width: 0; }
+#api-login input, #api-login button { min-height: 44px; padding: 9px 12px; font: inherit; border-radius: 8px; }
+#api-login input { width: 100%; color: var(--api-ink); background: var(--api-surface); border: 1px solid #8294a6; font-size: 16px; }
+#api-login button { align-self: end; background: var(--api-accent); color: white; border: 1px solid transparent; font-weight: 700; cursor: pointer; }
+#api-login button:hover:not(:disabled) { background: var(--api-accent-hover); }
+#api-login button:disabled { cursor: wait; opacity: .75; }
+#api-login p { grid-column: 1 / -1; font-size: .875rem; }
+#api-login-status { min-height: 1.35em; }
+#api-login-status[data-kind="error"] { color: #a22525; font-weight: 650; }
+#api-login-status[data-kind="success"] { color: var(--api-accent); font-weight: 650; }
+.api-console :focus-visible, .swagger-ui :focus-visible { outline: 3px solid #167694; outline-offset: 3px; }
+.swagger-ui .topbar { display: none; }
+.swagger-ui .information-container .info { margin: 28px 0 18px; }
+.swagger-ui .info .title { color: var(--api-ink); }
+.swagger-ui .scheme-container { border-block: 1px solid var(--api-line); box-shadow: none; }
+.swagger-ui .btn.authorize { color: var(--api-accent); border-color: var(--api-accent); }
+.swagger-ui .btn.authorize svg { fill: var(--api-accent); }
+@media (max-width: 920px) {
+  .api-auth { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 540px) {
+  .api-nav { padding-inline: 14px; }
+  .api-auth { width: calc(100% - 28px); margin-top: 16px; }
+  #api-login { grid-template-columns: minmax(0, 1fr); }
+  .swagger-ui .opblock .opblock-summary-path { min-width: 0; overflow-wrap: anywhere; }
+  .swagger-ui .opblock .opblock-summary-path a { overflow-wrap: anywhere; }
+}

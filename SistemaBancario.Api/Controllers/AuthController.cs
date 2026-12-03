@@ -8,6 +8,7 @@ namespace SistemaBancario.Api.Controllers;
 [ApiController]
 [AllowAnonymous]
 [Route("api/auth")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class AuthController(BancoService banco) : ControllerBase
 {
     [HttpPost("registrar")]
