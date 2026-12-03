@@ -6,6 +6,8 @@ const tipos = { CORRENTE: "Corrente", POUPANCA: "Poupança", EMPRESARIAL: "Empre
 let token = sessionStorage.getItem("token");
 localStorage.removeItem("token"); // Remove tokens stored by the earlier version.
 let operacao = null;
+let contasIdentificadas = [];
+let numeroExibido = "";
 
 function mensagem(texto, erro = false) {
   const status = $("#msg");
@@ -24,6 +26,7 @@ function mostrarAcesso() {
   $("#login").reset();
   $("#contas").replaceChildren(estadoContas("Carregando contas…"));
   atualizarResumo(null);
+  atualizarIdentificacao(null);
   for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
   $("#login-cpf").focus();
 }
@@ -220,6 +223,49 @@ function atualizarResumo(contas) {
   $("#quantidade-contas").textContent = contas.length === 1 ? "1 conta bancária" : contas.length + " contas bancárias";
 }
 
+// Usado apenas como rótulo após a API validar a sessão. Não decide permissões.
+function nomeDaSessao() {
+  try {
+    const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const bytes = Uint8Array.from(atob(base64), (caractere) => caractere.charCodeAt(0));
+    const dados = JSON.parse(new TextDecoder().decode(bytes));
+    const nome = dados["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"];
+    return typeof nome === "string" ? nome : "";
+  } catch {
+    return "";
+  }
+}
+
+function mostrarIdentificacao(conta, semConta = false) {
+  $("#identificacao-tipo").textContent = conta ? (tipos[conta.tipo] || conta.tipo) : "—";
+  $("#identificacao-numero").textContent = conta?.numeroConta || "—";
+  $("#identificacao-titular").textContent = conta?.titular || (semConta ? nomeDaSessao() : "") || "—";
+}
+
+function atualizarIdentificacao(contas) {
+  contasIdentificadas = contas ?? [];
+  const conta = contasIdentificadas.find((item) => item.numeroConta === numeroExibido) || contasIdentificadas[0];
+  numeroExibido = conta?.numeroConta || "";
+
+  const seletor = $("#conta-exibida");
+  seletor.replaceChildren();
+  $("#escolha-conta").hidden = contasIdentificadas.length < 2;
+  if (contasIdentificadas.length > 1) {
+    const opcoes = contasIdentificadas.map((item) =>
+      new Option((tipos[item.tipo] || item.tipo) + " · " + item.numeroConta, item.numeroConta));
+    seletor.replaceChildren(...opcoes);
+    seletor.value = numeroExibido;
+  }
+  mostrarIdentificacao(conta, contas?.length === 0);
+}
+
+$("#conta-exibida").addEventListener("change", (event) => {
+  const conta = contasIdentificadas.find((item) => item.numeroConta === event.target.value);
+  if (!conta) return;
+  numeroExibido = conta.numeroConta;
+  mostrarIdentificacao(conta);
+});
+
 async function listarContas() {
   const sessao = token;
   try {
@@ -228,10 +274,12 @@ async function listarContas() {
     const lista = contas.length ? contas.map(criarCartaoConta) : [estadoContas("Você ainda não tem contas. Selecione um tipo e use o botão Criar conta para começar.")];
     $("#contas").replaceChildren(...lista);
     atualizarResumo(contas);
+    atualizarIdentificacao(contas);
   } catch (erro) {
     if (token && token === sessao) {
       $("#contas").replaceChildren(estadoContas("Não foi possível carregar as contas. Atualize a página para tentar novamente."));
       atualizarResumo(null);
+      atualizarIdentificacao(null);
     }
     throw erro;
   }

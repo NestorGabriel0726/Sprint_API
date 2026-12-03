@@ -101,6 +101,23 @@
         <p class="texto-apoio">Consulte seu saldo e acompanhe suas movimentações.</p>
       </header>
 
+      <section class="identificacao" aria-labelledby="titulo-identificacao">
+        <div class="identificacao-cabecalho">
+          <h2 id="titulo-identificacao">Dados da conta</h2>
+          <div id="escolha-conta" class="identificacao-seletor" hidden>
+            <label for="conta-exibida" class="form-label">Conta exibida</label>
+            <select id="conta-exibida" name="contaExibida" class="form-select"></select>
+          </div>
+        </div>
+        <dl class="identificacao-dados" aria-live="polite" aria-atomic="true">
+          <!-- O sistema de demonstração usa uma agência única, sem cadastro de agências. -->
+          <div><dt>Agência</dt><dd id="identificacao-agencia" translate="no">0001</dd></div>
+          <div><dt>Tipo de conta</dt><dd id="identificacao-tipo">—</dd></div>
+          <div><dt>Número da conta</dt><dd id="identificacao-numero" translate="no">—</dd></div>
+          <div><dt>Titular</dt><dd id="identificacao-titular" translate="no">—</dd></div>
+        </dl>
+      </section>
+
       <div class="resumo-grid">
         <section class="resumo" aria-labelledby="titulo-resumo">
           <h2 id="titulo-resumo">Saldo total</h2>

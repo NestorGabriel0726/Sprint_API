@@ -66,6 +66,18 @@ button, a { touch-action: manipulation; }
 
 .painel-cabecalho h1 { width: fit-content; font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: .35rem; letter-spacing: -.058em; }
 .painel-cabecalho .texto-apoio { margin-bottom: 1.5rem; }
+.identificacao { margin-bottom: 1rem; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--linha); border-radius: var(--raio); background: var(--papel); }
+.identificacao-cabecalho { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.5rem; margin-bottom: .85rem; }
+.identificacao-cabecalho h2 { font-size: 1.15rem; margin: 0; }
+.identificacao-seletor { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .6rem; }
+.identificacao-seletor .form-label { margin: 0; color: var(--suave); }
+.identificacao-seletor .form-select { width: auto; max-width: 100%; }
+.identificacao-dados { display: grid; grid-template-columns: .75fr 1fr 1fr 1.6fr; gap: .75rem 1.25rem; margin: 0; padding-top: .85rem; border-top: 1px solid var(--linha); }
+.identificacao-dados > div { min-width: 0; }
+.identificacao-dados dt { margin-bottom: .15rem; color: var(--suave); font-size: .8rem; font-weight: 600; }
+.identificacao-dados dd { margin: 0; overflow-wrap: anywhere; font-weight: 700; }
+#identificacao-agencia, #identificacao-numero { font-variant-numeric: tabular-nums; }
+
 .resumo-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; }
 .resumo, .nova-conta { border-radius: var(--raio); padding: clamp(1.1rem, 3vw, 1.9rem); }
 .resumo { background: radial-gradient(ellipse at 90% 90%, #135a50, transparent 75%), var(--marinho); color: white; }
@@ -107,6 +119,9 @@ dialog .table { --bs-table-bg: white; }
   .apresentacao { display: block; min-height: initial; }
   .apresentacao h1 { max-width: 16ch; }
   .trama { position: absolute; z-index: -1; right: -10%; bottom: -30%; width: 72%; max-height: initial; opacity: .18; }
+}
+@media (max-width: 620px) {
+  .identificacao-dados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 440px) {
   .barra-etiqueta { display: none; }
