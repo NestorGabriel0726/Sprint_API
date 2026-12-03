@@ -211,6 +211,7 @@ public sealed class ApiIntegrationTests(BancoApiFactory factory) : IClassFixture
         }
         Assert.False(rotas.GetProperty("/api/auth/login").GetProperty("post").TryGetProperty("security", out _));
         var pagina = await _client.GetStringAsync("/swagger/index.html");
+        Assert.Contains("width=device-width, initial-scale=1", pagina);
         Assert.Contains("../swagger-assets/console.js", pagina);
         Assert.Contains("../swagger-assets/console.css", pagina);
         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync("/swagger-assets/console.js")).StatusCode);

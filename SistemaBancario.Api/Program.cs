@@ -97,6 +97,10 @@ app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
     options.DocumentTitle = "Sistema Bancário | Documentação da API";
+    options.HeadContent = """
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" href="../marca.svg" type="image/svg+xml">
+        """;
     options.InjectStylesheet("../swagger-assets/console.css");
     options.InjectJavascript("../swagger-assets/console.js");
 });
