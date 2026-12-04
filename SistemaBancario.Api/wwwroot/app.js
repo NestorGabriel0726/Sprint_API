@@ -215,7 +215,7 @@ function criarCartaoConta(conta) {
 function atualizarResumo(contas) {
   if (!contas) {
     $("#saldo-total").textContent = "—";
-    $("#quantidade-contas").textContent = "Somatório das suas contas em reais";
+    $("#quantidade-contas").textContent = "Todas as contas";
     return;
   }
   const total = contas.reduce((soma, conta) => soma + Math.round(Number(conta.saldo) * 100), 0);
@@ -271,7 +271,7 @@ async function listarContas() {
   try {
     const contas = await api("/api/contas");
     if (token !== sessao) return;
-    const lista = contas.length ? contas.map(criarCartaoConta) : [estadoContas("Você ainda não tem contas. Selecione um tipo e use o botão Criar conta para começar.")];
+    const lista = contas.length ? contas.map(criarCartaoConta) : [estadoContas("Nenhuma conta cadastrada. Crie uma em Nova conta.")];
     $("#contas").replaceChildren(...lista);
     atualizarResumo(contas);
     atualizarIdentificacao(contas);

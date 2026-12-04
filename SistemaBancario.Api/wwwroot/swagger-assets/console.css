@@ -20,18 +20,17 @@ body { margin: 0; background: var(--api-bg); }
 }
 .api-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; text-decoration: none; color: var(--api-ink); }
 .api-brand small { display: block; color: var(--api-muted); font-weight: 500; }
-.api-brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--api-accent); color: white; }
-.api-back { color: var(--api-accent); font-weight: 650; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; text-underline-offset: 4px; }
+.api-brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 9px; }
+.api-back { color: var(--api-accent); font-weight: 650; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 4px; }
 .api-auth {
   margin: 28px auto 0;
   width: min(1420px, calc(100% - 40px));
   padding: clamp(20px, 3vw, 36px);
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px 40px;
-  border: 1px solid var(--api-line); border-radius: 20px; background: var(--api-surface);
+  border: 1px solid var(--api-line); border-radius: 10px; background: var(--api-surface);
 }
-.api-auth h1 { margin: 5px 0 10px; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.14; letter-spacing: -.035em; }
+.api-auth h1 { margin: 5px 0 10px; font-size: clamp(1.35rem, 3vw, 1.85rem); line-height: 1.14; letter-spacing: -.035em; }
 .api-auth p { margin: 0; color: var(--api-muted); line-height: 1.5; }
-.api-auth .api-kicker { font-size: .77rem; font-weight: 750; text-transform: uppercase; letter-spacing: .1em; color: var(--api-accent); }
 #api-login { display: grid; align-content: center; grid-template-columns: 1fr 1fr auto; gap: 8px 12px; min-width: 0; }
 #api-login label { display: grid; gap: 6px; font-size: .875rem; font-weight: 650; min-width: 0; }
 #api-login input, #api-login button { min-height: 44px; padding: 9px 12px; font: inherit; border-radius: 8px; }

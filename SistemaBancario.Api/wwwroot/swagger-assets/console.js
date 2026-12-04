@@ -9,20 +9,19 @@ document.addEventListener("DOMContentLoaded", () => {
   consoleHeader.className = "api-console";
   consoleHeader.innerHTML = `
     <nav class="api-nav" aria-label="Navegação">
-      <a class="api-brand" href="../"><img class="api-brand-mark" src="../marca.svg" width="42" height="42" alt=""><span>Sistema Bancário <small>Documentação da API</small></span></a>
-      <a class="api-back" href="../">Voltar ao sistema <span aria-hidden="true">↗</span></a>
+      <a class="api-brand" href="../"><img class="api-brand-mark" src="../marca.svg" width="42" height="42" alt=""><span><span translate="no">BANCO NEST</span> <small>Documentação da API</small></span></a>
+      <a class="api-back" href="../">Voltar ao banco</a>
     </nav>
     <section class="api-auth" aria-labelledby="api-auth-title">
       <div>
-        <p class="api-kicker">Acesso protegido</p>
         <h1 id="api-auth-title">Autenticação da API</h1>
-        <p>Entre com o CPF e a senha do sistema para gerar um token JWT e autorizar as requisições nesta página.</p>
+        <p>Use o CPF e a senha do cadastro para entrar e gerar o token JWT.</p>
       </div>
       <form id="api-login" aria-describedby="api-auth-note">
         <label for="api-cpf">CPF <input id="api-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" required></label>
         <label for="api-password">Senha <input id="api-password" name="senha" type="password" autocomplete="current-password" maxlength="128" required></label>
         <button type="submit">Autorizar</button>
-        <p id="api-auth-note">Já tem um token? Use <strong>Authorize</strong> abaixo para inseri-lo ou encerrar a sessão.</p>
+        <p id="api-auth-note">Para colar ou remover um token, use <strong>Authorize</strong> abaixo.</p>
         <p id="api-login-status" role="status" aria-live="polite"></p>
       </form>
     </section>`;
@@ -76,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       ui.preauthorizeApiKey("Bearer", token);
       password.value = "";
-      report("Token aplicado. Você já pode executar as operações da sua conta.", "success");
+      report("Token aplicado. Você já pode testar as operações da conta.", "success");
     } catch {
       report("Não foi possível conectar à API. Verifique se o sistema está em execução.", "error");
     } finally {

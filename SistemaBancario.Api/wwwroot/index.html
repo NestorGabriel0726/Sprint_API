@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f1f4f6">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
-  <title>Sistema Bancário</title>
+  <title>BANCO NEST</title>
   <link rel="icon" href="marca.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="styles.css">
@@ -15,7 +15,7 @@
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
   <header class="barra">
     <div class="moldura barra-conteudo">
-      <span class="marca"><img src="marca.svg" width="40" height="40" alt=""> <span>Sistema Bancário</span></span>
+      <span class="marca"><img src="marca.svg" width="40" height="40" alt=""> <span translate="no">BANCO NEST</span></span>
       <span id="area-cliente" class="barra-etiqueta">Área do cliente</span>
       <button id="sair" class="btn btn-outline-secondary" type="button" hidden>Sair da conta</button>
     </div>
@@ -25,24 +25,9 @@
     <p id="msg" class="mensagem" role="status" aria-live="polite" aria-atomic="true"></p>
 
     <div id="acesso" class="acesso" data-enter>
-      <section class="apresentacao" aria-labelledby="titulo-acesso">
-        <div>
-          <p class="sobretitulo">Internet banking</p>
-          <h1 id="titulo-acesso">Suas contas em um só lugar</h1>
-          <p>Acompanhe seu saldo, faça depósitos e saques e consulte seu extrato.</p>
-        </div>
-        <svg class="trama" aria-hidden="true" viewBox="0 0 440 215" fill="none" focusable="false">
-          <path d="M14 173h76c37 0 52-30 83-30h54c45 0 52-65 93-65h103M14 197h76c40 0 53-30 83-30h54c47 0 60-65 95-65h101M14 149h76c28 0 44-30 83-30h54c37 0 47-65 93-65h103M14 125h76c30 0 44-30 83-30h54c32 0 44-65 93-65h103" stroke="currentColor" stroke-width="1.25"/>
-          <circle cx="173" cy="119" r="4" fill="#6ff1c5"/>
-          <circle cx="321" cy="78" r="4" fill="#6ff1c5"/>
-          <circle cx="90" cy="173" r="4" fill="#6ff1c5"/>
-        </svg>
-      </section>
       <div class="quadro-acesso">
         <section id="entrar" aria-labelledby="titulo-login">
-          <p class="sobretitulo">Acesso à conta</p>
-          <h2 id="titulo-login">Entre na sua conta</h2>
-          <p class="texto-apoio">Informe seu CPF e sua senha para continuar.</p>
+          <h1 id="titulo-login">Entrar na conta</h1>
           <form id="login" class="vstack gap-3">
             <div>
               <label for="login-cpf" class="form-label">CPF</label>
@@ -55,50 +40,46 @@
             <p id="login-erro" class="alert alert-danger mb-0" role="alert" tabindex="-1" hidden></p>
             <button class="btn btn-primary" type="submit">Entrar</button>
           </form>
-          <p class="troca-acesso">Ainda não tem acesso? <button id="toggle" class="btn btn-link" aria-controls="cadastro" type="button">Criar cadastro</button></p>
+          <p class="troca-acesso">Primeiro acesso? <button id="toggle" class="btn btn-link" aria-controls="cadastro" type="button">Criar cadastro</button></p>
         </section>
 
         <section id="cadastro" aria-labelledby="titulo-cadastro" hidden>
-          <p class="sobretitulo">Primeiro acesso</p>
-          <h2 id="titulo-cadastro">Crie seu cadastro</h2>
-          <p class="texto-apoio">Preencha seus dados para acessar suas contas.</p>
+          <h1 id="titulo-cadastro">Criar cadastro</h1>
           <form id="register" class="row g-3">
             <div class="col-12">
               <label for="cadastro-nome" class="form-label">Nome completo</label>
               <input id="cadastro-nome" class="form-control" name="nome" autocomplete="name" maxlength="100" required>
             </div>
-            <div class="col-12 col-lg-6">
+            <div class="col-12 col-sm-6">
               <label for="cadastro-cpf" class="form-label">CPF</label>
               <input id="cadastro-cpf" class="form-control" name="cpf" inputmode="numeric" spellcheck="false" autocomplete="username" minlength="11" maxlength="14" required>
             </div>
-            <div class="col-12 col-lg-6">
+            <div class="col-12 col-sm-6">
               <label for="cadastro-senha" class="form-label">Senha</label>
               <input id="cadastro-senha" class="form-control" name="senha" type="password" minlength="8" autocomplete="new-password" maxlength="128" aria-describedby="cadastro-senha-dica" required>
               <div id="cadastro-senha-dica" class="form-text">Use pelo menos 8 caracteres.</div>
             </div>
-            <div class="col-12 col-lg-7">
+            <div class="col-12 col-sm-7">
               <label for="cadastro-endereco" class="form-label">Endereço (opcional)</label>
               <input id="cadastro-endereco" class="form-control" name="endereco" autocomplete="street-address" maxlength="100">
             </div>
-            <div class="col-12 col-lg-5">
+            <div class="col-12 col-sm-5">
               <label for="cadastro-nascimento" class="form-label">Nascimento (opcional)</label>
               <input id="cadastro-nascimento" class="form-control" name="dataNascimento" type="date">
             </div>
             <div class="col-12">
               <p id="register-erro" class="alert alert-danger" role="alert" tabindex="-1" hidden></p>
-              <button class="btn btn-primary w-100" type="submit">Criar meu acesso</button>
+              <button class="btn btn-primary w-100" type="submit">Cadastrar</button>
             </div>
           </form>
-          <p class="troca-acesso">Já tem acesso? <button id="voltar-login" class="btn btn-link" aria-controls="entrar" type="button">Entrar na conta</button></p>
+          <p class="troca-acesso">Já tem cadastro? <button id="voltar-login" class="btn btn-link" aria-controls="entrar" type="button">Voltar ao login</button></p>
         </section>
       </div>
     </div>
 
     <section id="painel" aria-labelledby="titulo-painel" hidden>
       <header class="painel-cabecalho" data-enter>
-        <p class="sobretitulo">Visão geral</p>
         <h1 id="titulo-painel" tabindex="-1">Minhas contas</h1>
-        <p class="texto-apoio">Consulte seu saldo e acompanhe suas movimentações.</p>
       </header>
 
       <section class="identificacao" aria-labelledby="titulo-identificacao">
@@ -122,7 +103,7 @@
         <section class="resumo" aria-labelledby="titulo-resumo">
           <h2 id="titulo-resumo">Saldo total</h2>
           <p id="saldo-total" class="saldo-total" aria-live="polite">—</p>
-          <p id="quantidade-contas" class="resumo-nota">Somatório das suas contas em reais</p>
+          <p id="quantidade-contas" class="resumo-nota">Todas as contas</p>
         </section>
         <section class="nova-conta" aria-labelledby="titulo-nova">
           <h2 id="titulo-nova">Nova conta</h2>
@@ -140,7 +121,7 @@
         </section>
       </div>
       <section class="carteira" aria-labelledby="titulo-carteira">
-        <h2 id="titulo-carteira">Carteira de contas</h2>
+        <h2 id="titulo-carteira">Contas cadastradas</h2>
         <ul id="contas" class="contas" role="list" aria-label="Contas bancárias">
           <li class="conta-vazia">Carregando contas…</li>
         </ul>

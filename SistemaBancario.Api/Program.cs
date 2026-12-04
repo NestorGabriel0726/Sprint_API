@@ -47,7 +47,7 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Sistema Bancário | API",
+        Title = "BANCO NEST API",
         Version = "v1",
         Description = "Consulte contas e registre movimentações do titular autenticado."
     });
@@ -96,7 +96,7 @@ app.UseStatusCodePages();
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
-    options.DocumentTitle = "Sistema Bancário | Documentação da API";
+    options.DocumentTitle = "BANCO NEST | Documentação da API";
     options.HeadContent = """
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="../marca.svg" type="image/svg+xml">
